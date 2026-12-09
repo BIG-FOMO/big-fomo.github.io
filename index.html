@@ -837,17 +837,21 @@ cd asparagus &amp;&amp; pip install -e .
 <span class="c"># preprocessing for your own data</span>
 pip install git+https://github.com/sllambias/asparagus_preprocessing
 
-<span class="c"># the paper's splits for your preprocessed task</span>
-asp_split --dataset <span class="v">&lt;YourTask&gt;</span> --vals 40 10 50   <span class="c"># segmentation</span>
-asp_split --dataset <span class="v">&lt;YourTask&gt;</span> --vals 30 20 50   <span class="c"># classification</span>`,
-    seg: s => `<span class="c"># fine-tune ${M(s)} for segmentation</span>
+<span class="c"># set ASPARAGUS_DATA, ASPARAGUS_MODELS, … (see the docs)</span>`,
+    seg: s => `<span class="c"># split your preprocessed task: 40% train, 10% val, 50% test</span>
+asp_split --dataset <span class="v">&lt;YourTask&gt;</span> --vals 40 10 50
+
+<span class="c"># fine-tune ${M(s)} for segmentation</span>
 <span class="k">asp_finetune_seg</span> task=<span class="v">&lt;YourTask&gt;</span> \\
     +projects/big_fomo/finetune/segmentation/full/primus/${s}=atlas \\
     hf_model_id=FOMO-MRI/${M(s)} \\
     model.fusion_mode=late \\
     data.train_split=split_40_10_50 \\
     data.test_split=TEST_40_10_50`,
-    cls: s => `<span class="c"># attentive probe on the frozen ${M(s)} encoder</span>
+    cls: s => `<span class="c"># split your preprocessed task: 30% train, 20% val, 50% test</span>
+asp_split --dataset <span class="v">&lt;YourTask&gt;</span> --vals 30 20 50
+
+<span class="c"># attentive probe on the frozen ${M(s)} encoder</span>
 <span class="k">asp_attentive_probe</span> task=<span class="v">&lt;YourTask&gt;</span> \\
     +projects/big_fomo/finetune/classification/primus=${s} \\
     hf_model_id=FOMO-MRI/${M(s)} \\
